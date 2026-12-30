@@ -1,0 +1,6 @@
+# Local profile defaults ONLY (never active in dev, qa, or prod)
+app:
+  security:
+    local-users:
+      admin-password: ${LOCAL_ADMIN_PASSWORD:admin-local-pass}
+      buyer-password: ${LOCAL_BUYER_PASSWORD:buyer-local-pass}

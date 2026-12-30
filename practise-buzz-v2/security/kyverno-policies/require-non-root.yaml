@@ -1,0 +1,36 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: { name: require-hardened-pod-security }
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: enforce-non-root-readonly-drop-all
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["pb-dev", "pb-qa", "pb-prod"]
+      validate:
+        message: "Pods must disable SA automount, runAsNonRoot, RuntimeDefault seccomp, readOnlyRootFilesystem=true, allowPrivilegeEscalation=false, drop ALL."
+        pattern:
+          spec:
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              seccompProfile: { type: RuntimeDefault }
+            =(initContainers):
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities: { drop: ["ALL"] }
+            =(ephemeralContainers):
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities: { drop: ["ALL"] }
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities: { drop: ["ALL"] }

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: practise-buzz-service
+description: Production-hardened Helm chart for practise.buzz microservices
+type: application
+version: 2.0.0
+appVersion: "2.0.0"

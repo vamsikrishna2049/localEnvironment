@@ -1,0 +1,83 @@
+{{- if .Values.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: {{ .Values.serviceName }}-pdb }
+spec:
+  minAvailable: {{ .Values.pdb.minAvailable }}
+  selector: { matchLabels: { app: {{ .Values.serviceName }} } }
+---
+{{- end }}
+{{- if and .Values.hpa .Values.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: {{ .Values.serviceName }}-hpa }
+spec:
+  scaleTargetRef:
+    apiVersion: {{ if eq .Values.rolloutStrategy "canary" }}argoproj.io/v1alpha1{{ else }}apps/v1{{ end }}
+    kind: {{ if eq .Values.rolloutStrategy "canary" }}Rollout{{ else }}Deployment{{ end }}
+    name: {{ .Values.serviceName }}
+  minReplicas: {{ .Values.hpa.minReplicas }}
+  maxReplicas: {{ .Values.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage }}
+---
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Values.serviceName }}-netpol }
+spec:
+  podSelector: { matchLabels: { app: {{ .Values.serviceName }} } }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.ingressControllerNamespace | default "ingress-nginx" }}
+        {{- if .Values.networkPolicy.allowedClientApp }}
+        - podSelector:
+            matchLabels:
+              app: {{ .Values.networkPolicy.allowedClientApp }}
+        {{- end }}
+      ports: [{ protocol: TCP, port: {{ .Values.port }} }]
+    {{- if .Values.managementPort }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace | default "monitoring" }}
+      ports: [{ protocol: TCP, port: {{ .Values.managementPort }} }]
+    {{- end }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        {{- range (.Values.networkPolicy.dbCidrs | default (list "10.10.20.0/24" "10.10.21.0/24")) }}
+        - ipBlock:
+            cidr: {{ . | quote }}
+        {{- end }}
+      ports:
+        - { protocol: TCP, port: 5432 }
+    {{- if eq .Values.serviceName "order-service" }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app: inventory-service
+      ports:
+        - { protocol: TCP, port: 8081 }
+    {{- end }}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+      ports:
+        - { protocol: TCP, port: 443 }

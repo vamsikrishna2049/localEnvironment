@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>practise.buzz — Order &amp; Inventory Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div><strong>practise.buzz</strong> &mdash; Hardened DevSecOps Dashboard (v2)</div>
+    <div id="headerLinks"></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h3>1. Local Credential Login (Prod uses OIDC IdP)</h3>
+      <input id="username" type="text" value="buyer" maxlength="64" placeholder="Username (buyer or admin)" autocomplete="username" />
+      <input id="password" type="password" maxlength="256" placeholder="Enter password" autocomplete="current-password" />
+      <button id="loginBtn" type="button">Sign In</button>
+      <button id="logoutBtn" type="button" class="danger" hidden>Sign Out</button>
+      <span id="authBadge" class="badge warn">Not Authenticated</span>
+      <div id="statusMsg"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h3>2. Live Inventory Catalog (<code>inventory</code> schema)</h3>
+        <button id="refreshInvBtn" type="button">Refresh Inventory</button>
+        <table>
+          <thead><tr><th>SKU</th><th>Name</th><th>Available</th><th>Reserved</th><th>Price ($)</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h3>3. Place Order (<code>orders</code> schema)</h3>
+        <form id="orderForm">
+          <div><input id="customerEmail" class="full-width" type="email" maxlength="160" value="buyer@practise.buzz" required /></div>
+          <div><input id="orderSku" class="full-width" type="text" maxlength="64" value="SKU-LAPTOP-001" required /></div>
+          <div><input id="orderQty" class="full-width" type="number" min="1" max="1000" value="1" required /></div>
+          <button type="submit">Create Order</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>4. My Orders (BOLA-Scoped)</h3>
+      <button id="refreshOrdersBtn" type="button">Refresh Orders</button>
+      <table>
+        <thead><tr><th>ID</th><th>Owner</th><th>Email</th><th>SKU</th><th>Qty</th><th>Total ($)</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

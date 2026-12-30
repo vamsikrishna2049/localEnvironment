@@ -1,0 +1,12 @@
+output "environment" { value = local.env }
+output "vpc_id" { value = module.vpc.vpc_id }
+output "kms_key_arn" { value = module.kms_secrets.kms_key_arn }
+output "s3_logs_bucket" { value = module.s3_lifecycle_sns.logs_bucket_name }
+output "sns_lifecycle_topic_arn" { value = module.s3_lifecycle_sns.sns_topic_arn }
+output "rds_endpoint" { value = module.rds_postgres.rds_endpoint }
+output "k8s_api_nlb_dns" { value = module.k8s_self_managed.k8s_api_nlb_dns }
+output "k8s_oidc_issuer_url" { value = module.k8s_self_managed.oidc_issuer_url }
+output "eso_role_arn" { value = module.iam_wif.eso_role_arn }
+output "tf_plan_role_arn" { value = module.iam_wif.tf_plan_role_arn }
+output "tf_apply_role_arn" { value = module.iam_wif.tf_apply_role_arn }
+output "ecr_push_role_arn" { value = module.iam_wif.ecr_push_role_arn }

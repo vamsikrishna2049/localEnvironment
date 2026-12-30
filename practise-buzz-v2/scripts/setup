@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for cmd in docker java mvn aws terraform kubectl helm; do command -v "$cmd" >/dev/null 2>&1 && echo "OK: $cmd" || echo "MISSING: $cmd"; done
+[ ! -f .env ] && [ -f .env.example ] && cp .env.example .env && echo "Created .env"

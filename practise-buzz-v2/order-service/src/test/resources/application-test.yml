@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:ordtest;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS orders;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+app:
+  inventory-base-url: http://localhost:8081
+  security:
+    local-jwt-secret: test-secret-key-at-least-32-characters-long-123456

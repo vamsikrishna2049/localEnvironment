@@ -1,0 +1,15 @@
+env                      = "test"
+account_id               = "172861813615"
+region                   = "us-east-1"
+vpc_id                   = ""
+private_subnet_ids       = []
+kms_key_arn              = ""
+control_plane_count      = 1
+worker_desired           = 2
+worker_instance_type     = "t2.medium"
+node_security_group_id   = ""
+ami_id                   = "ami-0864a011ed449f3f0"
+oidc_acm_certificate_arn = "arn:aws:acm:us-east-1:786223088150:certificate/dc429bbb-243a-407f-ad7e-675ab7114f6b"
+access_logs_bucket_id    = ""
+control_plane_user_data  = ""
+worker_user_data         = ""

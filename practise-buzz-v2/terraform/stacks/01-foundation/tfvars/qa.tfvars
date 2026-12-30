@@ -1,0 +1,12 @@
+primary_region      = "us-east-1"
+dr_region           = "us-east-2"
+vpc_cidr            = "10.10.0.0/16"
+alert_email         = "vamsi@gmail.com"
+s3_force_destroy    = true
+s3_bucket_name      = "practise.buzz"
+domain_name         = "practise.buzz"
+create_hosted_zone  = true
+db_instance_class   = "db.t4g.small"
+db_multi_az         = false
+enable_dr_replica   = false
+dynamodb_table_name = "practise-buzz-state"

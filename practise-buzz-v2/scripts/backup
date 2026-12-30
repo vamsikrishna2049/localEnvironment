@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ENV="${1:-prod}"
+REGION="${AWS_REGION:-us-east-1}"
+case "$ENV" in
+  dev|qa|prod) ;;
+  *) echo "Error: ENV must be one of dev, qa, prod" >&2; exit 1 ;;
+esac
+TS="$(date -u +%Y%m%dT%H%M%SZ)"
+aws rds create-db-snapshot \
+  --region "$REGION" \
+  --db-instance-identifier "rds-practise-buzz-${ENV}" \
+  --db-snapshot-identifier "rds-pb-${ENV}-manual-${TS}"

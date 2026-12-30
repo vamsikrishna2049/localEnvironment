@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for svc in inventory-service order-service; do (cd "$svc" && mvn checkstyle:check verify -B); done
+#docker compose build

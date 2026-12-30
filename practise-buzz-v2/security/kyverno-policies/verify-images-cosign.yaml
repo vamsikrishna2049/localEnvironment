@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: { name: verify-ecr-cosign-and-digest }
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: require-approved-ecr-and-cosign-oidc
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["pb-dev", "pb-qa", "pb-prod"]
+      verifyImages:
+        - imageReferences: ["767820627718.dkr.ecr.us-east-1.amazonaws.com/practise-buzz/*"]
+          verifyDigest: true
+          required: true
+          mutateDigest: false
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subject: "https://github.com/practise-buzz-org/practise-buzz-apps/.github/workflows/ci-devsecops.yml@refs/heads/main"
+                    rekor: { url: "https://rekor.sigstore.dev" }
+          attestations:
+            - predicateType: "https://cyclonedx.org/bom"
+              attestors:
+                - entries:
+                    - keyless:
+                        issuer: "https://token.actions.githubusercontent.com"
+                        subject: "https://github.com/practise-buzz-org/practise-buzz-apps/.github/workflows/ci-devsecops.yml@refs/heads/main"
+                        rekor: { url: "https://rekor.sigstore.dev" }

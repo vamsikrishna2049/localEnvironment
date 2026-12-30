@@ -1,0 +1,15 @@
+tty: true
+driver: { kind: modern_ebpf }
+# Keep WebUI disabled by default; enable only behind SSO/VPN and restricted NetworkPolicy.
+falcosidekick: { enabled: true, webui: { enabled: false } }
+customRules:
+  practise-buzz-rules.yaml: |-
+    - rule: Shell Spawned in Java Distroless Pod
+      desc: Detect unexpected shell execution inside practise.buzz application pods
+      condition: >
+        spawned_process and container and
+        k8s.ns.name in (pb-dev, pb-qa, pb-prod) and
+        proc.name in (sh, bash, ash, dash)
+      output: >
+        Shell spawned in practise.buzz pod (pod=%k8s.pod.name ns=%k8s.ns.name cmd=%proc.cmdline)
+      priority: CRITICAL

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ $# -lt 2 ]; then
+  echo "Usage: ./scripts/restore <dev|qa|prod> <snapshot-id> [region]" >&2
+  exit 1
+fi
+ENV="$1"
+SNAPSHOT_ID="$2"
+REGION="${3:-${AWS_REGION:-us-east-1}}"
+case "$ENV" in
+  dev|qa|prod) ;;
+  *) echo "Error: ENV must be one of dev, qa, prod" >&2; exit 1 ;;
+esac
+SUBNET_GROUP="${DB_SUBNET_GROUP_NAME:-dbsub-practise-buzz-${ENV}}"
+RDS_SG_ID="${RDS_SECURITY_GROUP_ID:?Set RDS_SECURITY_GROUP_ID to sg-rds-practise-buzz-${ENV} ID}"
+KMS_KEY_ID="${RDS_KMS_KEY_ID:-alias/practise-buzz-${ENV}}"
+
+aws rds restore-db-instance-from-db-snapshot \
+  --region "$REGION" \
+  --db-instance-identifier "rds-practise-buzz-${ENV}-restored" \
+  --db-snapshot-identifier "$SNAPSHOT_ID" \
+  --db-subnet-group-name "$SUBNET_GROUP" \
+  --vpc-security-group-ids "$RDS_SG_ID" \
+  --kms-key-id "$KMS_KEY_ID" \
+  --no-publicly-accessible

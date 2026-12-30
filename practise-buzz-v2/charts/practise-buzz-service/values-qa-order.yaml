@@ -1,0 +1,24 @@
+serviceName: order-service
+port: 8082
+managementPort: 9090
+replicaCount: 2
+rolloutStrategy: rolling
+image:
+  repository: 767820627718.dkr.ecr.us-east-1.amazonaws.com/practise-buzz/order-service
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+env:
+  SPRING_PROFILES_ACTIVE: "qa"
+  DB_URL: "jdbc:postgresql://rds-practise-buzz-qa.internal:5432/practise_buzz?currentSchema=orders&sslmode=require"
+  INVENTORY_SERVICE_URL: "http://inventory-service:8081"
+externalSecret:
+  enabled: true
+  secretStoreName: aws-secrets-manager
+  dbSecretKey: qa/order-service/db
+  oidcSecretKey: qa/shared/oidc
+networkPolicy:
+  dbCidrs: ["10.20.20.0/24", "10.20.21.0/24"]
+  allowedClientApp: ""
+  egressPorts:
+    - { protocol: TCP, port: 5432 }
+    - { protocol: TCP, port: 8081 }
+    - { protocol: TCP, port: 443 }

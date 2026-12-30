@@ -1,0 +1,40 @@
+serviceName: order-service
+port: 8082
+managementPort: 9090
+replicaCount: 2
+rolloutStrategy: rolling
+image:
+  repository: 767820627718.dkr.ecr.us-east-1.amazonaws.com/practise-buzz/order-service
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+resources:
+  requests: { cpu: "200m", memory: "384Mi" }
+  limits:   { cpu: "500m", memory: "768Mi" }
+env:
+  SPRING_PROFILES_ACTIVE: "dev"
+  APP_VERSION: "dev"
+  DB_URL: "jdbc:postgresql://rds-practise-buzz-dev.internal:5432/practise_buzz?currentSchema=orders&sslmode=require"
+  INVENTORY_SERVICE_URL: ""
+ingress:
+  enabled: false
+  className: nginx
+  stableIngress: ""
+externalSecret:
+  enabled: true
+  secretStoreName: aws-secrets-manager
+  dbSecretKey: dev/order-service/db
+  oidcSecretKey: dev/shared/oidc
+pdb: { enabled: true, minAvailable: 1 }
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+networkPolicy:
+  ingressControllerNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+  dbCidrs: ["10.10.20.0/24", "10.10.21.0/24"]
+  allowedClientApp: order-service
+  egressPorts:
+    - { protocol: TCP, port: 5432 }
+    - { protocol: TCP, port: 8081 }
+    - { protocol: TCP, port: 443 }

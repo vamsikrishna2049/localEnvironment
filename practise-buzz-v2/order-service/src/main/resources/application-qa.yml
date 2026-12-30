@@ -1,0 +1,24 @@
+# QA profile: disable Swagger UI, isolate Actuator, and enforce strict OIDC validation
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9090}
+
+spring:
+  flyway:
+    baseline-on-migrate: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${OIDC_JWK_SET_URI}
+
+app:
+  security:
+    oidc-issuer-uri: ${OIDC_ISSUER_URI}
+    oidc-audience: ${OIDC_AUDIENCE}

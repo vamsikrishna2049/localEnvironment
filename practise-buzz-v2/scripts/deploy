@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ENV="${1:-local}"
+if [ "$ENV" = "local" ]; then docker compose up -d --build; echo "Open http://localhost:8080"; else cd terraform/environments && terraform init && (terraform workspace select "$ENV" || terraform workspace new "$ENV") && terraform plan -var-file="tfvars/${ENV}.tfvars"; fi

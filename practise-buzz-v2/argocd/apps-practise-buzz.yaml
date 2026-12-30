@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: practise-buzz-microservices
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - { name: order-service-qa, namespace: pb-qa, valuesFile: values-qa-order.yaml }
+          - { name: inventory-service-qa, namespace: pb-qa, valuesFile: values-qa-inventory.yaml }
+          - { name: order-service-prod, namespace: pb-prod, valuesFile: values-prod-order.yaml }
+          - { name: inventory-service-prod, namespace: pb-prod, valuesFile: values-prod-inventory.yaml }
+  template:
+    metadata: { name: '{{name}}' }
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/practise-buzz-org/practise-buzz-gitops.git
+        targetRevision: main
+        path: charts/practise-buzz-service
+        helm:
+          valueFiles: [values.yaml, '{{valuesFile}}']
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true]

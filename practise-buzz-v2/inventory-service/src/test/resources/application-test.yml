@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:invtest;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS inventory;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+app:
+  security:
+    local-jwt-secret: test-secret-key-at-least-32-characters-long-123456
+    local-users:
+      admin-password: admin-test-password
+      buyer-password: buyer-test-password

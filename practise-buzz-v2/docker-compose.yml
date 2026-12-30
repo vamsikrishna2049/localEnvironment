@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-practise_buzz}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-postgres-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init/01-init-schemas.sql:/docker-entrypoint-initdb.d/01-init-schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-practise_buzz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-service:
+    build: ./inventory-service
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-practise_buzz}?currentSchema=inventory
+      DB_USERNAME: ${INVENTORY_DB_USER:-inventory_svc_user}
+      DB_PASSWORD: ${INVENTORY_DB_PASSWORD:-local-dev-inv-password}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-must-be-at-least-32-chars}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD:-admin-local-pass}
+      LOCAL_BUYER_PASSWORD: ${LOCAL_BUYER_PASSWORD:-buyer-local-pass}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  order-service:
+    build: ./order-service
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-practise_buzz}?currentSchema=orders
+      DB_USERNAME: ${ORDER_DB_USER:-order_svc_user}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD:-local-dev-ord-password}
+      INVENTORY_SERVICE_URL: http://inventory-service:8081
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-must-be-at-least-32-chars}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  frontend-dashboard:
+    build: ./frontend-dashboard
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/local-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - inventory-service
+      - order-service
+      - frontend-dashboard
+
+volumes:
+  pgdata:
